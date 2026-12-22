@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLASS AWARDS</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#080b18;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:linear-gradient(120deg,#25134b,#102b4b)}
+h1{font-size:clamp(27px,6vw,43px)}
+main{max-width:950px;margin:25px auto;padding:0 14px}
+button{cursor:pointer}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.btn{padding:12px 17px;border:1px solid #514477;border-radius:12px;background:#171c31;color:white}
+.btn.active{background:#8b5cf6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}
+.card{background:#151b30;border:1px solid #343d5d;border-radius:17px;padding:17px}
+.option{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid #39415d;border-radius:10px;background:#202840;color:white}
+.option:disabled{opacity:.7}
+.option.selected{border-color:#a78bfa;background:#49336b}
+.small{color:#aeb9d3;font-size:13px}
+.bar{height:9px;background:#343b50;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.hidden{display:none}
+#status{padding:12px;margin:15px 0;border-radius:10px;background:#1b2940;color:#9ee9cf}
+</style>
+</head>
+<body>
+<header>
+<div>✦ CLASS OF 2026 ✦</div>
+<h1>🏆 АНГИЙН SUPERLATIVES</h1>
+<p>Саналаа өг · Найзуудаа тодруул</p>
+</header>
+<main>
+<div class="tabs">
+<button class="btn active" id="voteTab">🗳️ Санал өгөх</button>
+<button class="btn" id="resultTab">📊 Үр дүн</button>
+</div>
+<div id="status">Supabase холбогдож байна...</div>
+<p id="count" class="small">41 сурагч · 0 номинаци</p>
+<section id="voteView"><div class="grid" id="cards"></div></section>
+<section id="resultView" class="hidden"><div class="grid" id="results"></div></section>
+</main>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase=createClient(
+ "https://bwxtkqdyglgqomhwodcv.supabase.co",
+ "sb_publishable_Z5rDXr8P_J67utPH7zj-yQ_9G0OT3Cy"
+);
+
+const students=[
+"А.Агар","Б.Амаржаргал","Б.Амуундарь","Х.Ариунбуян","Х.Ариунхишиг",
+"Б.Баярхүү","Д.Баясах","Э.Болормаа","Л.Булганхүү","Г.Бямбабаяр",
+"Б.Бямбагэрэл","О.Гоомарал","М.Гүнбилэг","О.Дөлгөөн","Г.Дүүрэнжаргал",
+"Э.Марал","О.Маргад","Д.Мишээл","М.Мөнх-Амьдрал","Б.Мөнх-Од",
+"О.Намуун","М.Нарангарав","Б.Номин-Эрдэнэ","Б.Нямлхагва","М.Солонго",
+"М.Тамир","М.Тэмүүн","А.Тэнгис","Х.Төртулга","М.Уянга","Г.Хүслэн",
+"Т.Цэлмүүн","Ү.Цэлмүүн","Ц.Чинзориг","Н.Шинэ-Од","Г.Эгшиглэн",
+"Б.Энхжин","О.Энхжин","С.Энхжин","О.Энхтуул","Б.Эрдэмбилэг"
+];
+
+let nominations=[];
+let votes=[];
+let device=localStorage.getItem("class_awards_device");
+if(!device){
+ device=crypto.randomUUID();
+ localStorage.setItem("class_awards_device",device);
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function myVote(id){
+ return votes.find(v=>v.nomination_id===id&&v.device_id===device);
+}
+
+async function refresh(){
+ const [q,v]=await Promise.all([
+  supabase.from("nominations").select("id,title").order("created_at"),
+  supabase.from("votes").select("nomination_id,student_name,device_id")
+ ]);
+ if(q.error)throw q.error;
+ if(v.error)throw v.error;
+ nominations=q.data||[];
+ votes=v.data||[];
+ render();
+}
+
+function render(){
+ $("count").textContent=students.length+" сурагч · "+nominations.length+" номинаци";
+
+ $("cards").innerHTML=nominations.map(q=>{
+  const mine=myVote(q.id);
+  const total=votes.filter(v=>v.nomination_id===q.id).length;
+  return `<article class="card">
+   <h3>${esc(q.title)}</h3>
+   <p class="small">Нэг хүн сонгоно</p>
+   ${students.map(n=>`
+    <button class="option ${mine?.student_name===n?"selected":""}"
+     data-id="${q.id}" data-name="${esc(n)}" ${mine?"disabled":""}>
+     ${esc(n)}
+    </button>`).join("")}
+   <p class="small">${total} санал · ${mine?"✓ Санал өгсөн":"Санал өгөөгүй"}</p>
+  </article>`;
+ }).join("");
+
+ $("results").innerHTML=nominations.map(q=>{
+  const list=students.map(n=>({
+   name:n,
+   count:votes.filter(v=>v.nomination_id===q.id&&v.student_name===n).length
+  })).filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
+  const total=list.reduce((s,x)=>s+x.count,0);
+  return `<article class="card">
+   <h3>${esc(q.title)}</h3>
+   <p class="small">${total} нийт санал</p>
+   ${list.map(x=>`
+    <p>${esc(x.name)} — ${x.count}</p>
+    <div class="bar"><div class="fill" style="width:${total?x.count/total*100:0}%"></div></div>
+   `).join("")||"<p class='small'>Одоогоор санал алга.</p>"}
+  </article>`;
+ }).join("");
+
+ document.querySelectorAll("[data-id]").forEach(btn=>{
+  btn.onclick=()=>vote(btn.dataset.id,btn.dataset.name);
+ });
+}
+
+async function vote(id,name){
+ if(myVote(id)){
+  alert("Та аль хэдийн санал өгсөн байна.");
+  return;
+ }
+ const {error}=await supabase.from("votes").insert({
+  nomination_id:id,
+  student_name:name,
+  device_id:device
+ });
+ if(error){
+  alert(error.code==="23505"?
+   "Энэ төхөөрөмжөөс санал өгсөн байна.":
+   "Алдаа: "+error.message);
+ }else{
+  alert("Санал амжилттай хадгалагдлаа!");
+ }
+ await refresh();
+}
+
+$("voteTab").onclick=()=>{
+ $("voteView").classList.remove("hidden");
+ $("resultView").classList.add("hidden");
+ $("voteTab").classList.add("active");
+ $("resultTab").classList.remove("active");
+};
+
+$("resultTab").onclick=()=>{
+ $("resultView").classList.remove("hidden");
+ $("voteView").classList.add("hidden");
+ $("resultTab").classList.add("active");
+ $("voteTab").classList.remove("active");
+};
+
+try{
+ await refresh();
+ $("status").textContent="🟢 LIVE · Холбогдсон";
+ supabase.channel("class-awards")
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"votes"
+ },()=>refresh().catch(console.error))
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"nominations"
+ },()=>refresh().catch(console.error))
+ .subscribe();
+}catch(error){
+ $("status").textContent="🔴 Холболтын алдаа: "+error.message;
+ console.error(error);
+}
+</script>
+</body>
+</html>
