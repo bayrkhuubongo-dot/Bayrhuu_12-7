@@ -1,0 +1,44 @@
+create table public.nominations (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  created_at timestamptz default now()
+);
+
+create table public.votes (
+  id uuid primary key default gen_random_uuid(),
+  nomination_id uuid not null references public.nominations(id) on delete cascade,
+  student_name text not null,
+  device_id text not null,
+  created_at timestamptz default now(),
+  constraint one_vote_per_device unique (nomination_id, device_id)
+);
+
+alter table public.nominations enable row level security;
+alter table public.votes enable row level security;
+
+create policy "Anyone can view nominations"
+on public.nominations for select
+to anon
+using (true);
+
+create policy "Anyone can view votes"
+on public.votes for select
+to anon
+using (true);
+
+create policy "Anyone can submit votes"
+on public.votes for insert
+to anon
+with check (
+  length(trim(student_name)) > 0
+  and length(trim(device_id)) > 0
+);
+
+insert into public.nominations (title) values
+('😂 Ангийн хамгийн хөгжилтэй хүн'),
+('😴 Хамгийн их унтдаг хүн'),
+('🎤 Ирээдүйн дуучин'),
+('🧠 Ангийн Google');
+
+alter publication supabase_realtime add table public.nominations;
+alter publication supabase_realtime add table public.votes;
