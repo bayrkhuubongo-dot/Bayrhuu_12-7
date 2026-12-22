@@ -7,7 +7,6 @@
 <style>
 :root{color-scheme:dark;--bg:#070914;--panel:#11172a;--line:#293451;--text:#f7f7ff;--muted:#a8b0ca;--purple:#9b7bff;--pink:#ff5db1;--cyan:#50e5ff;--gold:#ffd166;--green:#4de2ad}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 15% -5%,#45206d 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#123d65 0,transparent 32%),linear-gradient(160deg,#080a17,#0a1020 55%,#090817);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 75%)}
 header{position:relative;overflow:hidden;padding:38px 18px 30px;text-align:center;border-bottom:1px solid #ffffff16;background:linear-gradient(110deg,#20123c99,#101e3999,#25113a99)}
@@ -36,10 +35,13 @@ main{position:relative;max-width:1000px;margin:25px auto;padding:0 15px 55px}
 .hint{color:var(--muted);font-size:12px;margin-bottom:14px}
 .options{display:grid;gap:7px;max-height:300px;overflow:auto;padding:1px 4px 1px 1px;scrollbar-width:thin;scrollbar-color:#6651a8 transparent}
 .option{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff06;color:var(--text);cursor:pointer;transition:.15s}
-.option:hover{background:#a78bfa18;border-color:#a78bfa77}
-.option.selected{border-color:var(--purple);background:linear-gradient(100deg,#7044c544,#b64ba522);box-shadow:inset 0 0 0 1px #a78bfa22}
-.dot{width:16px;height:16px;border:1.5px solid #8995b3;border-radius:50%;flex:none}
-.selected .dot{border:5px solid #c5b5ff;box-shadow:0 0 10px #a78bfa88}
+.option:hover:not(:disabled){background:#a78bfa18;border-color:#a78bfa77}
+.option:disabled{cursor:default;opacity:.8}
+.option.selected{border-color:#b69aff;background:linear-gradient(100deg,#7044c566,#b64ba544);box-shadow:inset 0 0 0 1px #b69aff55,0 0 12px #9b7bff22}
+.dot{width:19px;height:19px;border:1.5px solid #8995b3;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.option.selected .dot{border:0;background:linear-gradient(135deg,#a78bfa,#ec4899);box-shadow:0 0 12px #a78bfa88}
+.option.selected .dot:after{content:"✓";color:white;font-size:13px;font-weight:1000}
+.option.selected{font-weight:850;color:#fff}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #ffffff10;color:var(--muted);font-size:11px}
 .success{color:var(--green)}
 .result{margin-top:14px;display:grid;gap:11px}
@@ -136,10 +138,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://bwxtkqdyglgqomhwodcv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Z5rDXr8P_J67utPH7zj-yQ_9G0OT3Cy";
 
-/* Нийтийн уншилт болон санал өгөх */
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* Админы нэвтрэлтийг тусдаа session-д хадгална */
 const adminDb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: true,
@@ -162,6 +162,7 @@ const students = [
 
 let questions = [];
 let votes = [];
+let myVotes = {};
 let currentStudent = localStorage.getItem("ca_student_name") || "";
 let isAdmin = false;
 
@@ -177,10 +178,6 @@ function message(text, error=false) {
   $("notice").textContent = text;
   $("notice").style.borderColor = error ? "#ff5d7566" : "#4de2ad66";
   $("notice").style.color = error ? "#ff9baa" : "#8af2cd";
-}
-
-function selectedName() {
-  return currentStudent;
 }
 
 function counts(qid) {
@@ -233,14 +230,19 @@ function render() {
         </div>
 
         <div class="options">
-          ${students.map(n => `
-            <button class="option"
-              data-vote-q="${q.id}"
-              data-vote-name="${esc(n)}"
-              ${!open || !currentStudent ? "disabled" : ""}>
-              <span class="dot"></span>${esc(n)}
-            </button>
-          `).join("")}
+          ${students.map(n => {
+            const chosen = myVotes[q.id] === n;
+            return `
+              <button class="option ${chosen ? "selected" : ""}"
+                data-vote-q="${q.id}"
+                data-vote-name="${esc(n)}"
+                ${!open || !currentStudent ? "disabled" : ""}>
+                <span class="dot"></span>
+                <span>${esc(n)}</span>
+                ${chosen ? '<span style="margin-left:auto;color:#d8c9ff;font-size:11px">✓ СОНГОСОН</span>' : ""}
+              </button>
+            `;
+          }).join("")}
         </div>
 
         <div class="foot">
@@ -292,6 +294,25 @@ function render() {
   if (isAdmin) renderAdminNominations();
 }
 
+async function loadMyVotes() {
+  myVotes = {};
+
+  if (!currentStudent) return;
+
+  const results = await Promise.all(
+    questions.map(q => db.rpc("my_vote", {
+      p_nomination_id: q.id,
+      p_voter_name: currentStudent
+    }))
+  );
+
+  results.forEach((result, index) => {
+    if (!result.error && result.data) {
+      myVotes[questions[index].id] = result.data;
+    }
+  });
+}
+
 async function refresh() {
   const [{data:qData,error:qErr},{data:vData,error:vErr}] = await Promise.all([
     db.from("nominations")
@@ -307,6 +328,8 @@ async function refresh() {
 
   questions = qData || [];
   votes = vData || [];
+
+  await loadMyVotes();
   render();
 }
 
@@ -333,8 +356,9 @@ async function submitVote(qid, candidate) {
     return;
   }
 
-  message("✓ Таны санал амжилттай хадгалагдлаа.");
-  await refresh();
+  myVotes[qid] = candidate;
+  render();
+  message("✓ Таны сонголт хадгалагдлаа: " + candidate);
 }
 
 function renderAdminNominations() {
@@ -476,7 +500,7 @@ async function adminLogin() {
 
   if (!email || !password) return alert("Имэйл болон нууц үгээ оруулна уу.");
 
-  const {data,error} = await adminDb.auth.signInWithPassword({email,password});
+  const {error} = await adminDb.auth.signInWithPassword({email,password});
 
   if (error) {
     alert("Нэвтрэхэд алдаа гарлаа: " + error.message);
@@ -498,16 +522,20 @@ async function adminLogout() {
   message("Админ системээс гарлаа.");
 }
 
-$("studentLoginBtn").onclick = () => {
+$("studentLoginBtn").onclick = async () => {
   const name = $("studentSelect").value;
-
   if (!name) return alert("Нэрээ сонгоно уу.");
 
   currentStudent = name;
   localStorage.setItem("ca_student_name",name);
   updateStudentStatus();
-  render();
-  message("✓ " + name + " нэрээр нэвтэрлээ.");
+
+  try {
+    await refresh();
+    message("✓ " + name + " нэрээр нэвтэрлээ.");
+  } catch (e) {
+    message("Сонголтыг ачаалахад алдаа гарлаа: " + e.message,true);
+  }
 };
 
 $("adminLoginBtn").onclick = adminLogin;
