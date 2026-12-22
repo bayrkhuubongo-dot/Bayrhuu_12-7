@@ -1,57 +1,155 @@
 <!doctype html>
 <html lang="mn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLASS AWARDS</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLASS AWARDS · Live Voting</title>
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--bg:#070914;--panel:#11172a;--line:#293451;--text:#f7f7ff;--muted:#a8b0ca;--purple:#9b7bff;--pink:#ff5db1;--cyan:#50e5ff;--gold:#ffd166;--green:#4de2ad}
 *{box-sizing:border-box}
-body{margin:0;background:#080b18;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:linear-gradient(120deg,#25134b,#102b4b)}
-h1{font-size:clamp(27px,6vw,43px)}
-main{max-width:950px;margin:25px auto;padding:0 14px}
-button{cursor:pointer}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.btn{padding:12px 17px;border:1px solid #514477;border-radius:12px;background:#171c31;color:white}
-.btn.active{background:#8b5cf6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}
-.card{background:#151b30;border:1px solid #343d5d;border-radius:17px;padding:17px}
-.option{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;border:1px solid #39415d;border-radius:10px;background:#202840;color:white}
-.option:disabled{opacity:.7}
-.option.selected{border-color:#a78bfa;background:#49336b}
-.small{color:#aeb9d3;font-size:13px}
-.bar{height:9px;background:#343b50;border-radius:20px;overflow:hidden}
-.fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899)}
-.hidden{display:none}
-#status{padding:12px;margin:15px 0;border-radius:10px;background:#1b2940;color:#9ee9cf}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 15% -5%,#45206d 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#123d65 0,transparent 32%),linear-gradient(160deg,#080a17,#0a1020 55%,#090817);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 75%)}
+header{position:relative;overflow:hidden;padding:38px 18px 30px;text-align:center;border-bottom:1px solid #ffffff16;background:linear-gradient(110deg,#20123c99,#101e3999,#25113a99)}
+header:after{content:"";position:absolute;width:380px;height:220px;border-radius:50%;background:#a855f755;filter:blur(70px);left:50%;top:-150px;transform:translateX(-50%)}
+.tag{position:relative;color:var(--cyan);font-size:10px;letter-spacing:4px;font-weight:900}
+.title{position:relative;font-size:clamp(30px,7vw,52px);font-weight:1000;letter-spacing:-1.7px;margin:12px 0 8px;text-shadow:0 0 28px #a78bfa77}
+.sub{position:relative;color:#c1c9e2}
+.liveflag{position:relative;display:inline-flex;align-items:center;gap:7px;margin-top:17px;padding:7px 13px;border:1px solid #4de2ad66;background:#4de2ad12;border-radius:99px;color:#8af2cd;font-size:11px;font-weight:800;letter-spacing:1px}
+.pulse{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+main{position:relative;max-width:1000px;margin:25px auto;padding:0 15px 55px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:17px}
+.tabs{display:flex;gap:8px;padding:5px;background:#ffffff0b;border:1px solid #ffffff12;border-radius:15px}
+.btn{border:1px solid #ffffff18;background:#ffffff0b;color:var(--text);padding:10px 14px;border-radius:12px;font-weight:750;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:#a78bfa88;background:#ffffff14}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(110deg,#8b5cf6,#d946ef);border:0;box-shadow:0 7px 24px #9333ea44}
+.btn.danger{border-color:#ff5d7566;color:#ff9baa}
+.btn.green{border-color:#4de2ad66;color:#8af2cd}
+.pill{border:1px solid #ffffff1c;border-radius:99px;padding:8px 12px;color:#c0c9df;background:#ffffff08;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:15px}
+.card{position:relative;overflow:hidden;background:linear-gradient(145deg,#171e34ee,#101629ee);border:1px solid #ffffff17;border-radius:20px;padding:17px;box-shadow:0 14px 38px #0004;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:#a78bfa66}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));opacity:.8}
+.qtitle{font-weight:900;font-size:18px;margin:0 0 5px;letter-spacing:-.3px}
+.hint{color:var(--muted);font-size:12px;margin-bottom:14px}
+.options{display:grid;gap:7px;max-height:300px;overflow:auto;padding:1px 4px 1px 1px;scrollbar-width:thin;scrollbar-color:#6651a8 transparent}
+.option{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff06;color:var(--text);cursor:pointer;transition:.15s}
+.option:hover{background:#a78bfa18;border-color:#a78bfa77}
+.option.selected{border-color:var(--purple);background:linear-gradient(100deg,#7044c544,#b64ba522);box-shadow:inset 0 0 0 1px #a78bfa22}
+.dot{width:16px;height:16px;border:1.5px solid #8995b3;border-radius:50%;flex:none}
+.selected .dot{border:5px solid #c5b5ff;box-shadow:0 0 10px #a78bfa88}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #ffffff10;color:var(--muted);font-size:11px}
+.success{color:var(--green)}
+.result{margin-top:14px;display:grid;gap:11px}
+.rrow{display:grid;grid-template-columns:minmax(85px,1fr) 2fr auto;gap:9px;align-items:center;font-size:12px}
+.track{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));border-radius:99px;box-shadow:0 0 12px #9b7bff66;transition:width .4s}
+.admin{margin-top:25px;border-color:#a78bfa44}
+.admin h2{font-size:18px}
+.field{width:100%;background:#090f20;color:var(--text);border:1px solid #ffffff20;border-radius:12px;padding:12px;margin:7px 0 11px;outline:none}
+.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b7bff22}
+.small{font-size:12px;color:var(--muted);line-height:1.55}
+.hidden{display:none!important}
+.notice{padding:13px 14px;border:1px solid #b88b3e55;background:#33291388;border-radius:14px;color:#f7d991;margin:14px 0 19px;font-size:12px;line-height:1.5}
+.section-label{font-size:11px;letter-spacing:2px;color:#b7a5ff;font-weight:900;margin:5px 0 12px}
+.admin-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.admin-card{margin-top:12px;padding:13px;border:1px solid #ffffff17;border-radius:13px;background:#ffffff05}
+footer{text-align:center;color:#8791ae;font-size:11px;padding:24px 12px;border-top:1px solid #ffffff10}
+@media(max-width:520px){header{padding:30px 14px 25px}.title{font-size:32px}.bar{align-items:stretch}.tabs{width:100%}.tabs .btn{flex:1}.pill{width:100%;text-align:center}.card{padding:15px}}
 </style>
 </head>
 <body>
+
 <header>
-<div>✦ CLASS OF 2026 ✦</div>
-<h1>🏆 АНГИЙН SUPERLATIVES</h1>
-<p>Саналаа өг · Найзуудаа тодруул</p>
+  <div class="tag">✦ CLASS OF 2026 · AWARDS NIGHT ✦</div>
+  <div class="title">🏆 АНГИЙН SUPERLATIVES</div>
+  <div class="sub">Саналаа өг · Найзуудаа тодруул · Шилдгүүдээ хамтдаа тодруулъя</div>
+  <div class="liveflag"><span class="pulse"></span><span id="connection">SUPABASE · ХОЛБОГДОЖ БАЙНА...</span></div>
 </header>
+
 <main>
-<div class="tabs">
-<button class="btn active" id="voteTab">🗳️ Санал өгөх</button>
-<button class="btn" id="resultTab">📊 Үр дүн</button>
-</div>
-<div id="status">Supabase холбогдож байна...</div>
-<p id="count" class="small">41 сурагч · 0 номинаци</p>
-<section id="voteView"><div class="grid" id="cards"></div></section>
-<section id="resultView" class="hidden"><div class="grid" id="results"></div></section>
+  <div class="bar">
+    <div class="tabs">
+      <button class="btn primary" id="voteTab">🗳️ Санал өгөх</button>
+      <button class="btn" id="resultTab">📊 Үр дүн</button>
+    </div>
+    <span class="pill" id="count">41 сурагч · 0 номинаци</span>
+  </div>
+
+  <div class="notice" id="notice">Системд холбогдож байна...</div>
+
+  <section class="card" id="studentLogin" style="margin-bottom:20px">
+    <h2 class="qtitle">👤 Санал өгөх нэрээ сонгоно уу</h2>
+    <div class="hint">Нэг номинацид нэг удаа санал өгнө. Саналаа санал хураалт хаагдахаас өмнө өөрчилж болно.</div>
+    <select class="field" id="studentSelect">
+      <option value="">Нэрээ сонгоно уу</option>
+    </select>
+    <div class="foot">
+      <span id="studentStatus">Нэвтрээгүй байна</span>
+      <button class="btn primary" id="studentLoginBtn">Нэвтрэх</button>
+    </div>
+  </section>
+
+  <section id="voteView">
+    <div class="section-label">✦ PICK YOUR CLASSMATES</div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="resultView" class="hidden">
+    <div class="section-label">✦ LIVE LEADERBOARD</div>
+    <div class="grid" id="results"></div>
+  </section>
+
+  <section class="card admin" id="admin">
+    <h2 style="margin:0 0 4px">⚙️ Admin · Номинаци удирдах</h2>
+    <div class="small">Зөвхөн админ эрхтэй хэрэглэгч нэвтэрч номинаци болон санал хураалтыг удирдана.</div>
+
+    <div id="adminLogin">
+      <input class="field" id="adminEmail" type="email" placeholder="Админы имэйл">
+      <input class="field" id="adminPassword" type="password" placeholder="Нууц үг">
+      <button class="btn primary" id="adminLoginBtn">Админаар нэвтрэх</button>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <div class="foot">
+        <span class="success">✓ Админ эрхээр нэвтэрсэн</span>
+        <button class="btn" id="adminLogoutBtn">Гарах</button>
+      </div>
+
+      <h3>＋ Шинэ номинаци</h3>
+      <input class="field" id="newTitle" placeholder="Номинацийн нэр">
+      <button class="btn primary" id="addNominationBtn">Номинаци нэмэх</button>
+
+      <h3 style="margin-top:25px">📋 Номинациудын удирдлага</h3>
+      <div id="adminNominations"></div>
+    </div>
+  </section>
 </main>
+
+<footer>CLASS AWARDS · Dark live voting</footer>
+
 <script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const supabase=createClient(
- "https://bwxtkqdyglgqomhwodcv.supabase.co",
- "sb_publishable_Z5rDXr8P_J67utPH7zj-yQ_9G0OT3Cy"
-);
+const SUPABASE_URL = "https://bwxtkqdyglgqomhwodcv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Z5rDXr8P_J67utPH7zj-yQ_9G0OT3Cy";
 
-const students=[
+/* Нийтийн уншилт болон санал өгөх */
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* Админы нэвтрэлтийг тусдаа session-д хадгална */
+const adminDb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storageKey: "class-awards-admin"
+  }
+});
+
+const students = [
 "А.Агар","Б.Амаржаргал","Б.Амуундарь","Х.Ариунбуян","Х.Ариунхишиг",
 "Б.Баярхүү","Д.Баясах","Э.Болормаа","Л.Булганхүү","Г.Бямбабаяр",
 "Б.Бямбагэрэл","О.Гоомарал","М.Гүнбилэг","О.Дөлгөөн","Г.Дүүрэнжаргал",
@@ -62,122 +160,401 @@ const students=[
 "Б.Энхжин","О.Энхжин","С.Энхжин","О.Энхтуул","Б.Эрдэмбилэг"
 ];
 
-let nominations=[];
-let votes=[];
-let device=localStorage.getItem("class_awards_device");
-if(!device){
- device=crypto.randomUUID();
- localStorage.setItem("class_awards_device",device);
+let questions = [];
+let votes = [];
+let currentStudent = localStorage.getItem("ca_student_name") || "";
+let isAdmin = false;
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-
-function myVote(id){
- return votes.find(v=>v.nomination_id===id&&v.device_id===device);
+function message(text, error=false) {
+  $("notice").textContent = text;
+  $("notice").style.borderColor = error ? "#ff5d7566" : "#4de2ad66";
+  $("notice").style.color = error ? "#ff9baa" : "#8af2cd";
 }
 
-async function refresh(){
- const [q,v]=await Promise.all([
-  supabase.from("nominations").select("id,title").order("created_at"),
-  supabase.from("votes").select("nomination_id,student_name,device_id")
- ]);
- if(q.error)throw q.error;
- if(v.error)throw v.error;
- nominations=q.data||[];
- votes=v.data||[];
- render();
+function selectedName() {
+  return currentStudent;
 }
 
-function render(){
- $("count").textContent=students.length+" сурагч · "+nominations.length+" номинаци";
-
- $("cards").innerHTML=nominations.map(q=>{
-  const mine=myVote(q.id);
-  const total=votes.filter(v=>v.nomination_id===q.id).length;
-  return `<article class="card">
-   <h3>${esc(q.title)}</h3>
-   <p class="small">Нэг хүн сонгоно</p>
-   ${students.map(n=>`
-    <button class="option ${mine?.student_name===n?"selected":""}"
-     data-id="${q.id}" data-name="${esc(n)}" ${mine?"disabled":""}>
-     ${esc(n)}
-    </button>`).join("")}
-   <p class="small">${total} санал · ${mine?"✓ Санал өгсөн":"Санал өгөөгүй"}</p>
-  </article>`;
- }).join("");
-
- $("results").innerHTML=nominations.map(q=>{
-  const list=students.map(n=>({
-   name:n,
-   count:votes.filter(v=>v.nomination_id===q.id&&v.student_name===n).length
-  })).filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
-  const total=list.reduce((s,x)=>s+x.count,0);
-  return `<article class="card">
-   <h3>${esc(q.title)}</h3>
-   <p class="small">${total} нийт санал</p>
-   ${list.map(x=>`
-    <p>${esc(x.name)} — ${x.count}</p>
-    <div class="bar"><div class="fill" style="width:${total?x.count/total*100:0}%"></div></div>
-   `).join("")||"<p class='small'>Одоогоор санал алга.</p>"}
-  </article>`;
- }).join("");
-
- document.querySelectorAll("[data-id]").forEach(btn=>{
-  btn.onclick=()=>vote(btn.dataset.id,btn.dataset.name);
- });
+function counts(qid) {
+  const result = {};
+  votes.filter(v => v.nomination_id === qid).forEach(v => {
+    result[v.student_name] = (result[v.student_name] || 0) + 1;
+  });
+  return result;
 }
 
-async function vote(id,name){
- if(myVote(id)){
-  alert("Та аль хэдийн санал өгсөн байна.");
-  return;
- }
- const {error}=await supabase.from("votes").insert({
-  nomination_id:id,
-  student_name:name,
-  device_id:device
- });
- if(error){
-  alert(error.code==="23505"?
-   "Энэ төхөөрөмжөөс санал өгсөн байна.":
-   "Алдаа: "+error.message);
- }else{
-  alert("Санал амжилттай хадгалагдлаа!");
- }
- await refresh();
+function totalVotes(qid) {
+  return votes.filter(v => v.nomination_id === qid).length;
 }
 
-$("voteTab").onclick=()=>{
- $("voteView").classList.remove("hidden");
- $("resultView").classList.add("hidden");
- $("voteTab").classList.add("active");
- $("resultTab").classList.remove("active");
+function renderStudentSelect() {
+  $("studentSelect").innerHTML =
+    '<option value="">Нэрээ сонгоно уу</option>' +
+    students.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+
+  $("studentSelect").value = currentStudent;
+  updateStudentStatus();
+}
+
+function updateStudentStatus() {
+  $("studentStatus").textContent = currentStudent
+    ? "✓ " + currentStudent + " нэрээр нэвтэрсэн"
+    : "Нэвтрээгүй байна";
+
+  $("studentLoginBtn").textContent = currentStudent
+    ? "Нэрээ солих"
+    : "Нэвтрэх";
+}
+
+function render() {
+  $("count").textContent = `${students.length} сурагч · ${questions.length} номинаци`;
+
+  $("cards").innerHTML = questions.map(q => {
+    const open = q.voting_open && !q.results_released;
+    const total = totalVotes(q.id);
+
+    return `
+      <article class="card">
+        <h3 class="qtitle">${esc(q.title)}</h3>
+        <div class="hint">
+          ${q.results_released
+            ? "🏆 Үр дүн зарлагдсан"
+            : open
+              ? "🟢 Санал авч байна"
+              : "🔒 Санал хураалт хаалттай"}
+        </div>
+
+        <div class="options">
+          ${students.map(n => `
+            <button class="option"
+              data-vote-q="${q.id}"
+              data-vote-name="${esc(n)}"
+              ${!open || !currentStudent ? "disabled" : ""}>
+              <span class="dot"></span>${esc(n)}
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="foot">
+          <span>${open ? "Санал өгөх / өөрчлөх" : q.results_released ? "Дууссан" : "Хаалттай"}</span>
+          <span>${q.results_released ? total + " санал" : "Үр дүн нууц"}</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  $("results").innerHTML = questions.map(q => {
+    if (!q.results_released) {
+      return `
+        <article class="card">
+          <h3 class="qtitle">${esc(q.title)}</h3>
+          <div class="hint">Үр дүн хараахан зарлагдаагүй байна.</div>
+          <div class="small">Зохион байгуулагч үр дүнг зарласны дараа энд бүх санал харагдана.</div>
+        </article>
+      `;
+    }
+
+    const c = counts(q.id);
+    const total = Object.values(c).reduce((a,b) => a+b, 0);
+    const rows = Object.entries(c).sort((a,b) => b[1]-a[1]);
+
+    return `
+      <article class="card">
+        <h3 class="qtitle">${esc(q.title)}</h3>
+        <div class="hint">🏆 ${total} нийт санал · Үр дүн зарлагдсан</div>
+        <div class="result">
+          ${rows.length ? rows.map(([n,v]) => `
+            <div class="rrow">
+              <span>${esc(n)}</span>
+              <div class="track">
+                <div class="fill" style="width:${total ? v/total*100 : 0}%"></div>
+              </div>
+              <b>${v}</b>
+            </div>
+          `).join("") : '<span class="small">Одоогоор санал алга.</span>'}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-vote-q]").forEach(button => {
+    button.onclick = () => submitVote(button.dataset.voteQ, button.dataset.voteName);
+  });
+
+  if (isAdmin) renderAdminNominations();
+}
+
+async function refresh() {
+  const [{data:qData,error:qErr},{data:vData,error:vErr}] = await Promise.all([
+    db.from("nominations")
+      .select("id,title,voting_open,results_released")
+      .order("created_at"),
+    db.from("votes")
+      .select("nomination_id,student_name,voter_name")
+      .not("voter_name","is",null)
+  ]);
+
+  if (qErr) throw qErr;
+  if (vErr) throw vErr;
+
+  questions = qData || [];
+  votes = vData || [];
+  render();
+}
+
+async function submitVote(qid, candidate) {
+  if (!currentStudent) {
+    alert("Эхлээд нэрээ сонгож нэвтэрнэ үү.");
+    return;
+  }
+
+  const q = questions.find(x => x.id === qid);
+  if (!q || !q.voting_open || q.results_released) {
+    alert("Энэ номинацийн санал хураалт хаалттай байна.");
+    return;
+  }
+
+  const {error} = await db.rpc("cast_vote", {
+    p_nomination_id: qid,
+    p_student_name: candidate,
+    p_voter_name: currentStudent
+  });
+
+  if (error) {
+    alert("Санал хадгалахад алдаа гарлаа: " + error.message);
+    return;
+  }
+
+  message("✓ Таны санал амжилттай хадгалагдлаа.");
+  await refresh();
+}
+
+function renderAdminNominations() {
+  $("adminNominations").innerHTML = questions.map(q => `
+    <div class="admin-card">
+      <strong>${esc(q.title)}</strong>
+      <div class="small" style="margin-top:6px">
+        ${q.results_released
+          ? "🏆 Үр дүн зарлагдсан"
+          : q.voting_open
+            ? "🟢 Санал авч байна"
+            : "🔒 Санал хаалттай"}
+      </div>
+
+      <input class="field" id="edit-${q.id}" value="${esc(q.title)}">
+
+      <div class="admin-actions">
+        <button class="btn" data-edit="${q.id}">Нэр засах</button>
+        <button class="btn ${q.voting_open ? "danger" : "green"}"
+          data-toggle="${q.id}"
+          ${q.results_released ? "disabled" : ""}>
+          ${q.voting_open ? "Санал хаах" : "Санал нээх"}
+        </button>
+        <button class="btn primary" data-release="${q.id}"
+          ${q.results_released ? "disabled" : ""}>
+          Үр дүн зарлах
+        </button>
+        <button class="btn danger" data-delete="${q.id}">Устгах</button>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.onclick = () => editNomination(btn.dataset.edit);
+  });
+
+  document.querySelectorAll("[data-toggle]").forEach(btn => {
+    btn.onclick = () => toggleNomination(btn.dataset.toggle);
+  });
+
+  document.querySelectorAll("[data-release]").forEach(btn => {
+    btn.onclick = () => releaseResults(btn.dataset.release);
+  });
+
+  document.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.onclick = () => deleteNomination(btn.dataset.delete);
+  });
+}
+
+async function adminCall(functionName, args) {
+  const {data,error} = await adminDb.rpc(functionName,args);
+  if (error) throw error;
+  return data;
+}
+
+async function addNomination() {
+  const title = $("newTitle").value.trim();
+  if (!title) return alert("Номинацийн нэрээ оруулна уу.");
+
+  try {
+    await adminCall("admin_add_nomination",{p_title:title});
+    $("newTitle").value = "";
+    await refresh();
+    message("✓ Номинаци амжилттай нэмэгдлээ.");
+  } catch (e) {
+    alert("Номинаци нэмэхэд алдаа гарлаа: " + e.message);
+  }
+}
+
+async function editNomination(id) {
+  const title = $("edit-"+id).value.trim();
+  if (!title) return alert("Номинацийн нэр хоосон байж болохгүй.");
+
+  try {
+    await adminCall("admin_edit_nomination",{p_id:id,p_title:title});
+    await refresh();
+    message("✓ Номинацийн нэр шинэчлэгдлээ.");
+  } catch (e) {
+    alert("Засахад алдаа гарлаа: " + e.message);
+  }
+}
+
+async function toggleNomination(id) {
+  const q = questions.find(x => x.id === id);
+  if (!q || q.results_released) return;
+
+  const nextOpen = !q.voting_open;
+
+  try {
+    await adminCall("set_nomination_state",{
+      p_nomination_id:id,
+      p_voting_open:nextOpen,
+      p_results_released:false
+    });
+    await refresh();
+    message(nextOpen ? "✓ Санал хураалт нээгдлээ." : "✓ Санал хураалт хаагдлаа.");
+  } catch (e) {
+    alert("Төлөв өөрчлөхөд алдаа гарлаа: " + e.message);
+  }
+}
+
+async function releaseResults(id) {
+  const q = questions.find(x => x.id === id);
+  if (!q || q.results_released) return;
+
+  if (!confirm(`"${q.title}" номинацийн үр дүнг бүх сурагчид зарлах уу? Энэ үйлдлийн дараа санал хураалт хаагдана.`)) return;
+
+  try {
+    await adminCall("set_nomination_state",{
+      p_nomination_id:id,
+      p_voting_open:false,
+      p_results_released:true
+    });
+    await refresh();
+    message("🏆 Үр дүн бүх сурагчдад зарлагдлаа!");
+  } catch (e) {
+    alert("Үр дүн зарлахад алдаа гарлаа: " + e.message);
+  }
+}
+
+async function deleteNomination(id) {
+  const q = questions.find(x => x.id === id);
+  if (!q) return;
+
+  if (!confirm(`"${q.title}" номинацийг бүр мөсөн устгах уу?`)) return;
+
+  try {
+    await adminCall("admin_delete_nomination",{p_id:id});
+    await refresh();
+    message("✓ Номинаци устгагдлаа.");
+  } catch (e) {
+    alert("Устгахад алдаа гарлаа: " + e.message);
+  }
+}
+
+async function adminLogin() {
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
+
+  if (!email || !password) return alert("Имэйл болон нууц үгээ оруулна уу.");
+
+  const {data,error} = await adminDb.auth.signInWithPassword({email,password});
+
+  if (error) {
+    alert("Нэвтрэхэд алдаа гарлаа: " + error.message);
+    return;
+  }
+
+  isAdmin = true;
+  $("adminLogin").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+  renderAdminNominations();
+  message("✓ Админ амжилттай нэвтэрлээ.");
+}
+
+async function adminLogout() {
+  await adminDb.auth.signOut();
+  isAdmin = false;
+  $("adminLogin").classList.remove("hidden");
+  $("adminPanel").classList.add("hidden");
+  message("Админ системээс гарлаа.");
+}
+
+$("studentLoginBtn").onclick = () => {
+  const name = $("studentSelect").value;
+
+  if (!name) return alert("Нэрээ сонгоно уу.");
+
+  currentStudent = name;
+  localStorage.setItem("ca_student_name",name);
+  updateStudentStatus();
+  render();
+  message("✓ " + name + " нэрээр нэвтэрлээ.");
 };
 
-$("resultTab").onclick=()=>{
- $("resultView").classList.remove("hidden");
- $("voteView").classList.add("hidden");
- $("resultTab").classList.add("active");
- $("voteTab").classList.remove("active");
+$("adminLoginBtn").onclick = adminLogin;
+$("adminLogoutBtn").onclick = adminLogout;
+$("addNominationBtn").onclick = addNomination;
+
+$("voteTab").onclick = () => {
+  $("voteView").classList.remove("hidden");
+  $("resultView").classList.add("hidden");
+  $("voteTab").classList.add("primary");
+  $("resultTab").classList.remove("primary");
 };
 
-try{
- await refresh();
- $("status").textContent="🟢 LIVE · Холбогдсон";
- supabase.channel("class-awards")
- .on("postgres_changes",{
-  event:"*",schema:"public",table:"votes"
- },()=>refresh().catch(console.error))
- .on("postgres_changes",{
-  event:"*",schema:"public",table:"nominations"
- },()=>refresh().catch(console.error))
- .subscribe();
-}catch(error){
- $("status").textContent="🔴 Холболтын алдаа: "+error.message;
- console.error(error);
+$("resultTab").onclick = () => {
+  $("resultView").classList.remove("hidden");
+  $("voteView").classList.add("hidden");
+  $("resultTab").classList.add("primary");
+  $("voteTab").classList.remove("primary");
+};
+
+renderStudentSelect();
+
+try {
+  await refresh();
+  $("connection").textContent = "LIVE · ХОЛБОГДСОН";
+  message("✓ Систем амжилттай холбогдлоо. Санал болон үр дүн шинэчлэгдэнэ.");
+
+  db.channel("class-awards-live")
+    .on("postgres_changes",{event:"*",schema:"public",table:"votes"},() => {
+      refresh().catch(console.error);
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"nominations"},() => {
+      refresh().catch(console.error);
+    })
+    .subscribe();
+
+  const {data:{session}} = await adminDb.auth.getSession();
+  if (session) {
+    isAdmin = true;
+    $("adminLogin").classList.add("hidden");
+    $("adminPanel").classList.remove("hidden");
+    renderAdminNominations();
+  }
+} catch (err) {
+  $("connection").textContent = "ХОЛБОЛТЫН АЛДАА";
+  message("Supabase холболтын алдаа: " + err.message,true);
+  console.error(err);
 }
 </script>
 </body>
